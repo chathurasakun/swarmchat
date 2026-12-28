@@ -8,6 +8,12 @@ Phones find each other and talk directly over an encrypted connection. The P2P c
 
 > 🚧 **Work in progress.** Live P2P chat works: create a room, share the code, and chat in real time between devices, with no server. It runs on a simple test screen for now; the real app screens and saved history come next. See [what works today](#what-works-today) and the [roadmap](#roadmap).
 
+<p align="center">
+  <img src="docs/images/m1-test-screen-ios.png" width="280" alt="Swarmchat test screen on the iPhone simulator: connected to one peer, with a message that arrived in 8 ms">
+  <br>
+  <sub>The M1 test screen on the iPhone simulator, connected to a peer on the Mac. The message arrived in 8 ms.</sub>
+</p>
+
 ---
 
 ## How it works
@@ -15,7 +21,7 @@ Phones find each other and talk directly over an encrypted connection. The P2P c
 ```
 ┌─────────── Your phone ───────────┐
 │                                  │
-│  React Native  (screens, Redux)  │
+│  React Native  (screens)         │
 │        │                         │
 │        │  RPC over a local pipe  │
 │        ▼                         │
@@ -32,7 +38,8 @@ Phones find each other and talk directly over an encrypted connection. The P2P c
 1. **You are a key pair.** On first launch the app creates a key pair on your phone. Your public key is your ID. There's no sign-up.
 2. **A room is a secret code.** Creating a room makes a random 32-byte code, shared as 52 easy-to-read characters (z-base-32). A QR code comes in M2.
 3. **Phones find each other.** Both phones look up the code on a public peer-to-peer network (a DHT), then connect directly. The DHT never sees your messages. Inside that one connection, each shared room gets its own channel, and the phones first swap a hello with their names.
-4. **Everyone writes in their own log** *(M3)*. Each message is added to your own signed, append-only log. Friends' phones sync your log and check your signature.
+4. **Messages go straight to the other phone** over that channel. Who sent a message is taken from the encrypted connection itself, so nobody can post in someone else's name.
+5. **Everyone writes in their own log** *(M3)*. Each message is added to your own signed, append-only log. Friends' phones sync your log and check your signature.
 
 Want the details? Read [`docs/architecture.md`](docs/architecture.md).
 
@@ -45,10 +52,11 @@ Want the details? Read [`docs/architecture.md`](docs/architecture.md).
 | Peers find each other, swap names, and see who joins or leaves | ✅ |
 | Send and receive live messages (5–8 ms between simulator and Mac) | ✅ |
 | Simple test screen on iOS and Android | ✅ |
+| Tested on simulator and emulator over the public DHT | ✅ iOS fully; Android connects (sending from its screen still to check) |
 | Tested on two real phones | ⏳ next |
 | Real app screens, QR codes, saved history | ⏳ M2–M3 |
 
-Messages aren't saved yet: they live only while the app is open.
+Messages aren't saved yet: they live only while the app is open. 35 automated tests cover the P2P core, including multi-peer tests and a peer that sends bad data.
 
 ## Tech stack
 
@@ -93,7 +101,7 @@ npm run peer -- --create        # prints an invite code; paste it into the app
 npm run peer -- <invite code>   # or join a room the app created
 ```
 
-Type a line and press Enter to send.
+Type a line and press Enter to send. It runs the same P2P code as the app, in Node (22 or 24).
 
 > **Testing on the Android emulator?** It can join rooms but can't be reached when it creates one (the emulator's extra NAT layer blocks incoming connections). Create the room on the other device. Real phones don't have this problem.
 >
