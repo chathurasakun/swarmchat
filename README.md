@@ -145,7 +145,7 @@ docs/         spec, architecture, decisions, milestone reports
 ## Roadmap
 
 - [x] **M0 · Foundation:** Expo app, Bare worklet, typed RPC, identity *(iOS and Android. [Report](docs/milestones/M0-foundation.md))*
-- [ ] **M1 · Live chat:** create and join rooms, peers connect, real-time messages *([Spec and progress](docs/milestones/M1-live-chat.md))*
+- [ ] **M1 · Live chat:** create and join rooms, peers connect, real-time messages *([Report](docs/milestones/M1-report.md) · [Spec](docs/milestones/M1-live-chat.md))*
   - [x] Phase 0: Android build and CI
   - [x] Phase 1: rooms and invite codes
   - [x] Phase 2: peer discovery, hello handshake, join/leave events
@@ -163,7 +163,8 @@ docs/         spec, architecture, decisions, milestone reports
 - [Spec](docs/spec.md): requirements and milestones
 - [Decisions](docs/decisions.md): choices made and why
 - [M0 report](docs/milestones/M0-foundation.md): what was built, problems hit, and fixes
-- [M1 spec and results](docs/milestones/M1-live-chat.md): live chat plan, phases, test results
+- [M1 report](docs/milestones/M1-report.md): live chat, how it works, problems and fixes
+- [M1 spec](docs/milestones/M1-live-chat.md): the plan, phases and progress log
 
 ## Limits
 

@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | **Status** | 🟡 Code complete and verified on simulator/emulator. **Waiting for the two-physical-device test** (§14). Spec approved 28 Dec 2026 |
+| **Report** | [`M1-report.md`](M1-report.md): what was built, how it works, problems and fixes |
 | **Spec refs** | [`spec.md` §10, M1](../spec.md): FR-4, FR-6 (paste only), FR-9, FR-10, FR-12, FR-14 (in memory), FR-19 |
 | **Carried over from M0** | Android build, CI workflow ([M0 report §7](M0-foundation.md)) |
 | **Builds on** | M0: worklet boot, typed RPC, `INIT` → public key |
