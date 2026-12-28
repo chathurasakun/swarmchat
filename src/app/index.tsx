@@ -19,6 +19,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { type ChatMessage, useDevChat } from '@/dev/useDevChat';
 
@@ -26,6 +27,7 @@ type Room = { roomId: string; inviteCode?: string };
 
 export default function DevChatScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { join } = useLocalSearchParams<{ join?: string }>();
   const { session, rooms, lastError, createRoom, joinRoom, sendMessage } = useDevChat();
 
@@ -86,101 +88,105 @@ export default function DevChatScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.screen, { backgroundColor: colors.background }]}
+      style={[styles.flex, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+      // The header sits above this view: status bar inset + 44 pt nav bar.
+      keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + IOS_NAV_BAR_HEIGHT : 0}
     >
-      {/* Identity */}
-      <View style={[styles.card, { borderColor: colors.border }]}>
-        <Text testID="my-name" style={[styles.label, text]}>
-          {session.name}
-        </Text>
-        <Text testID="public-key" selectable style={[styles.mono, text]} numberOfLines={1}>
-          {session.publicKey}
-        </Text>
-        <Text style={[styles.meta, text]}>
-          Boot {session.bootMs} ms · INIT {session.initMs} ms
-        </Text>
-      </View>
-
-      {/* Room: create / join, or the current room's code */}
-      {!room ? (
+      {/* Top is covered by the header; pad the home indicator and the sides. */}
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.screen}>
+        {/* Identity */}
         <View style={[styles.card, { borderColor: colors.border }]}>
-          <Button testID="create-room" title="Create room" onPress={onCreate} color={colors.primary} />
-          <View style={styles.row}>
-            <TextInput
-              testID="invite-input"
-              value={code}
-              onChangeText={setCode}
-              placeholder="Paste invite code…"
-              placeholderTextColor="#888"
-              autoCapitalize="none"
-              autoCorrect={false}
-              style={[styles.input, text, { borderColor: colors.border }]}
-            />
-            <Button testID="join-room" title="Join" onPress={() => onJoin(code)} color={colors.primary} />
-          </View>
+          <Text testID="my-name" style={[styles.label, text]}>
+            {session.name}
+          </Text>
+          <Text testID="public-key" selectable style={[styles.mono, text]} numberOfLines={1}>
+            {session.publicKey}
+          </Text>
+          <Text style={[styles.meta, text]}>
+            Boot {session.bootMs} ms · INIT {session.initMs} ms
+          </Text>
         </View>
-      ) : (
-        <View style={[styles.card, { borderColor: colors.border }]}>
-          <View style={styles.row}>
-            <Text testID="invite-code" selectable style={[styles.mono, text, styles.flex]}>
-              {room.inviteCode}
-            </Text>
-            {room.inviteCode && (
-              <Button
-                testID="share-code"
-                title="Share"
-                onPress={() => Share.share({ message: room.inviteCode! })}
-                color={colors.primary}
+
+        {/* Room: create / join, or the current room's code */}
+        {!room ? (
+          <View style={[styles.card, { borderColor: colors.border }]}>
+            <Button testID="create-room" title="Create room" onPress={onCreate} color={colors.primary} />
+            <View style={styles.row}>
+              <TextInput
+                testID="invite-input"
+                value={code}
+                onChangeText={setCode}
+                placeholder="Paste invite code…"
+                placeholderTextColor="#888"
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={[styles.input, text, { borderColor: colors.border }]}
               />
+              <Button testID="join-room" title="Join" onPress={() => onJoin(code)} color={colors.primary} />
+            </View>
+          </View>
+        ) : (
+          <View style={[styles.card, { borderColor: colors.border }]}>
+            <View style={styles.row}>
+              <Text testID="invite-code" selectable style={[styles.mono, text, styles.flex]}>
+                {room.inviteCode}
+              </Text>
+              {room.inviteCode && (
+                <Button
+                  testID="share-code"
+                  title="Share"
+                  onPress={() => Share.share({ message: room.inviteCode! })}
+                  color={colors.primary}
+                />
+              )}
+            </View>
+            <Text testID="room-status" style={[styles.status, text]}>
+              {view?.status === 'connected' ? '🟢' : '🟡'} {view?.status ?? 'searching'} · {peerCount}{' '}
+              {peerCount === 1 ? 'peer' : 'peers'}
+            </Text>
+            {peerCount > 0 && (
+              <Text testID="peer-list" style={[styles.meta, text]}>
+                Peers: {view!.peers.map((p) => `${p.name} (${p.peerKey.slice(0, 6)}…)`).join(', ')}
+              </Text>
             )}
           </View>
-          <Text testID="room-status" style={[styles.status, text]}>
-            {view?.status === 'connected' ? '🟢' : '🟡'} {view?.status ?? 'searching'} · {peerCount}{' '}
-            {peerCount === 1 ? 'peer' : 'peers'}
+        )}
+
+        {lastError && (
+          <Text testID="last-error" style={styles.error}>
+            {lastError}
           </Text>
-          {peerCount > 0 && (
-            <Text testID="peer-list" style={[styles.meta, text]}>
-              Peers: {view!.peers.map((p) => `${p.name} (${p.peerKey.slice(0, 6)}…)`).join(', ')}
-            </Text>
-          )}
-        </View>
-      )}
+        )}
 
-      {lastError && (
-        <Text testID="last-error" style={styles.error}>
-          {lastError}
-        </Text>
-      )}
+        {/* Messages */}
+        <FlatList
+          testID="messages"
+          style={styles.flex}
+          data={view?.messages ?? []}
+          keyExtractor={(m) => m.id}
+          renderItem={({ item }) => <MessageRow message={item} color={colors.text} />}
+          ListEmptyComponent={
+            room ? <Text style={[styles.meta, text, styles.empty]}>No messages yet</Text> : undefined
+          }
+        />
 
-      {/* Messages */}
-      <FlatList
-        testID="messages"
-        style={styles.flex}
-        data={view?.messages ?? []}
-        keyExtractor={(m) => m.id}
-        renderItem={({ item }) => <MessageRow message={item} color={colors.text} />}
-        ListEmptyComponent={
-          room ? <Text style={[styles.meta, text, styles.empty]}>No messages yet</Text> : undefined
-        }
-      />
-
-      {room && (
-        <View style={styles.row}>
-          <TextInput
-            testID="message-input"
-            value={draft}
-            onChangeText={setDraft}
-            placeholder="Message…"
-            placeholderTextColor="#888"
-            style={[styles.input, text, { borderColor: colors.border }]}
-            onSubmitEditing={onSend}
-            returnKeyType="send"
-          />
-          <Button testID="send" title="Send" onPress={onSend} color={colors.primary} />
-        </View>
-      )}
+        {room && (
+          <View style={styles.row}>
+            <TextInput
+              testID="message-input"
+              value={draft}
+              onChangeText={setDraft}
+              placeholder="Message…"
+              placeholderTextColor="#888"
+              style={[styles.input, text, { borderColor: colors.border }]}
+              onSubmitEditing={onSend}
+              returnKeyType="send"
+            />
+            <Button testID="send" title="Send" onPress={onSend} color={colors.primary} />
+          </View>
+        )}
+      </SafeAreaView>
     </KeyboardAvoidingView>
   );
 }
@@ -215,6 +221,8 @@ function Button(props: { testID: string; title: string; onPress: () => void; col
     </Pressable>
   );
 }
+
+const IOS_NAV_BAR_HEIGHT = 44;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: 12, gap: 10 },
