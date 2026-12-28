@@ -58,7 +58,8 @@
     "test:backend": "node --test --test-timeout=60000 \"test/backend/**/*.test.mjs\"",
     "test": "jest --passWithNoTests",
     "format": "prettier --write .",
-    "format:check": "prettier --check backend src test shared"
+    "format:check": "prettier --check backend src test shared scripts",
+    "peer": "node scripts/peer.js"
   },
   "private": true,
   "engines": {
