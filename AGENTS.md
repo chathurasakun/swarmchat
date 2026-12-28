@@ -50,7 +50,7 @@ Read `docs/spec.md` (requirements, milestones) and `docs/architecture.md` before
 4. Node 22 or 24 LTS only (`sodium-native` crashes on Node 23). If the system Node is 23, prefix commands with `npx -p node@24`.
 5. Before declaring a task done, run: `npx expo lint`, `npm run typecheck`, `npm run test:backend`, `npm test`. Report failures honestly.
 6. When the worker gains a dependency with a native addon, re-run `npx expo prebuild`.
-7. Small, focused commits that reference FR IDs, e.g. `feat(rooms): QR join flow [FR-5, FR-6]`.
+7. Small, focused commits that reference FR IDs, e.g. `feat(rooms): QR join flow [FR-5, FR-6]`. **No `Co-Authored-By` trailers or AI attribution** in commit messages or PR descriptions.
 8. No features outside the spec without asking. Stretch items only after M5.
 9. Never commit or log seeds, secret keys or keystores.
 10. Explain non-obvious P2P logic with short comments; end each milestone with a plain-language summary.
