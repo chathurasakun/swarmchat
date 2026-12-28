@@ -3,7 +3,14 @@
 import RPC from 'bare-rpc';
 import b4a from 'b4a';
 
-import { CommandIds, EventIds, type CommandMap, type CommandName, type EventMap, type EventName } from './contract';
+import {
+  CommandIds,
+  EventIds,
+  type CommandMap,
+  type CommandName,
+  type EventMap,
+  type EventName,
+} from './contract';
 
 type AnyEvent = { [K in EventName]: { name: K; payload: EventMap[K] } }[EventName];
 export type EventListener = (event: AnyEvent) => void;
@@ -26,7 +33,10 @@ export class RpcClient {
     });
   }
 
-  async request<C extends CommandName>(command: C, payload: CommandMap[C]['req']): Promise<CommandMap[C]['res']> {
+  async request<C extends CommandName>(
+    command: C,
+    payload: CommandMap[C]['req'],
+  ): Promise<CommandMap[C]['res']> {
     const req = this.rpc.request(CommandIds[command]);
     req.send(JSON.stringify(payload));
     const reply = await req.reply('utf8');

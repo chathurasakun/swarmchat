@@ -53,7 +53,8 @@
     "typecheck": "tsc --noEmit",
     "test:backend": "node --test \"test/backend/**/*.test.mjs\"",
     "test": "jest --passWithNoTests",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check backend src test shared"
   },
   "private": true,
   "engines": {

@@ -31,7 +31,8 @@ export default function Index() {
         const { publicKey } = await client.request('INIT', { seed, name: 'M0 tester' });
         if (!cancelled) setState({ phase: 'ready', publicKey, bootMs, initMs: Date.now() - started });
       } catch (err) {
-        if (!cancelled) setState({ phase: 'error', message: err instanceof Error ? err.message : String(err) });
+        if (!cancelled)
+          setState({ phase: 'error', message: err instanceof Error ? err.message : String(err) });
       }
     })();
     return () => {
