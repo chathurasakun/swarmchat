@@ -170,11 +170,12 @@ swarm.join(topic) ──► connection (Noise-encrypted, holepunched)
 | `CREATE_ROOM` / `JOIN_ROOM` with z32 invite codes | ✅ M1 Phase 1 |
 | Hyperswarm + Protomux `swarmchat/v1`, HELLO handshake, `PEER_JOINED` / `PEER_LEFT` / `ROOM_STATUS` | ✅ M1 Phase 2 |
 | `SEND_MESSAGE` → `CHAT` → `MESSAGE` live messages (in memory, not saved) | ✅ M1 Phase 3 |
-| Dev chat screen; `npm run peer` terminal peer | ✅ M1 Phase 4 (verified on simulator/emulator; physical devices pending) |
+| Dev chat screen; `npm run peer` terminal peer | ✅ M1 Phase 4 (verified on simulator, emulator and two real iPhones) |
 | Smoke screen showing public key and boot timings | ✅ |
-| Backend tests (Node, real `backend/index.js` over in-memory stream) | ✅ 4 passing |
+| Backend tests (Node, real `backend/index.js`; multi-peer tests on a local DHT) | ✅ 35 passing |
 | ESLint (expo config), Prettier, Jest preset configured | ✅ (no Jest tests yet) |
-| CI workflow, Redux/Saga, Hyperswarm, persistence, QR, lifecycle | ⏳ planned (M0 remainder → M5) |
+| CI workflow (lint, format, typecheck, tests) | ✅ M1 Phase 0 |
+| Redux/Saga, persistence, QR, lifecycle | ⏳ planned (M2 → M5) |
 
 ## 11. Repository layout (actual)
 

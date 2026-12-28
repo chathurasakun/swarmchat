@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 🟡 Code complete and verified on simulator/emulator. **Waiting for the two-physical-device test** (§14). Spec approved 28 Dec 2026 |
+| **Status** | ✅ Complete 28 Dec 2026. Two real iPhones chatted over the public DHT (§14). Spec approved 28 Dec 2026 |
 | **Report** | [`M1-report.md`](M1-report.md): what was built, how it works, problems and fixes |
 | **Spec refs** | [`spec.md` §10, M1](../spec.md): FR-4, FR-6 (paste only), FR-9, FR-10, FR-12, FR-14 (in memory), FR-19 |
 | **Carried over from M0** | Android build, CI workflow ([M0 report §7](M0-foundation.md)) |
@@ -236,7 +236,7 @@ Timing is measured as the gap between the sender's `ts` and the receiver's arriv
 | 1 · Rooms + invites | ✅ Done | `backend/rooms.js` (registry + z32 codes), `CREATE_ROOM` / `JOIN_ROOM` in `handlers.js`, re-`INIT` rule. Tests 4 → 16. Only canonical codes accepted (D11). Prettier check added to CI (D10) |
 | 2 · Swarm + HELLO | ✅ Done | `backend/swarm.js` (Hyperswarm + Protomux, peer tracking), `backend/protocol.js` (HELLO). Tests 16 → 24, including 5 two-peer/three-peer tests on a local testnet (~1.2 s, stable 5/5 runs). Found that Protomux rejects unmatched channel offers → added `pair` handler (D13). Native addons (`sodium-native` 5.3.0, `udx-native` 1.22.3) link and load on iOS and Android. iOS boot 172 ms / INIT 9 ms; Android boot 260 ms / INIT 81 ms (INIT now starts the DHT) |
 | 3 · Live messages | ✅ Done | `SEND_MESSAGE`; `CHAT` as Protomux message slot 0; `MESSAGE` events on both sides (own messages echo back with `mine: true`). Author = the connection's verified key, never a field the peer sends (D16). Bad `CHAT` → `ERROR`, connection kept. Tests 24 → 35, incl. both directions, order of 20 messages, room isolation and a hand-made rogue peer |
-| 4 · Dev screen + devices | 🟡 Built and tested on simulator/emulator; physical devices pending | Dev screen (`src/app/index.tsx` + `src/dev/useDevChat.ts`), `npm run peer` terminal peer (`scripts/peer.js`), dev link `swarmchat://?join=<code>`. Worklet and identity survive Fast Refresh (D18). Results in §14 |
+| 4 · Dev screen + devices | ✅ Done | Dev screen (`src/app/index.tsx` + `src/dev/useDevChat.ts`), `npm run peer` terminal peer (`scripts/peer.js`), dev link `swarmchat://?join=<code>`. Worklet and identity survive Fast Refresh (D18). Results in §14 |
 
 ---
 
@@ -283,11 +283,13 @@ Screens were checked from simulator/emulator screenshots.
 | iPhone 16 Pro simulator | 87–172 ms | 5–9 ms |
 | Pixel 8 Pro emulator | 260 ms | 81 ms |
 
-### What's left to close M1
+### Two real phones ✅
 
-The spec's "Done when" asks for **two physical devices on the same Wi-Fi**. That needs your phones:
+iPhone 16 Pro ↔ iPhone 15 (iOS 27, Release builds) on the same Wi-Fi network (a phone's hotspot): connected and messages went both ways. Details, plus the first failed attempt, in [`M1-report.md`](M1-report.md) §3 and §6. A home-router test and a different-networks test are still open (report §7).
 
-1. Install a dev build on each phone (`npx expo run:ios --device` / `npx expo run:android --device`, with Metro running).
+Steps used:
+
+1. Install a Release build on each phone (`npx expo run:ios --device --configuration Release`; Android: `--variant release`).
 2. Phone A: **Create room**, then **Share** the code to phone B (Messages, Notes, etc.).
 3. Phone B: paste it, tap **Join**. Within a few seconds both should show **connected · 1 peer** and each other's name.
 4. Send a message each way. The grey line under each message shows the delivery time; it should be well under 2,000 ms.

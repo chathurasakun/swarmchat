@@ -6,7 +6,7 @@
 
 Phones find each other and talk directly over an encrypted connection. The P2P core runs **on the phone** inside a [Bare](https://github.com/holepunchto/bare) worklet, and React Native only draws the screens.
 
-> 🚧 **Work in progress.** Live P2P chat works: create a room, share the code, and chat in real time between devices, with no server. It runs on a simple test screen for now; the real app screens and saved history come next. See [what works today](#what-works-today) and the [roadmap](#roadmap).
+> 🚧 **Work in progress.** Live P2P chat works, tested between two real iPhones: create a room, share the code, and chat in real time, with no server. It runs on a simple test screen for now; the real app screens and saved history come next. See [what works today](#what-works-today) and the [roadmap](#roadmap).
 
 <p align="center">
   <img src="docs/images/m1-test-screen-ios.png" width="280" alt="Swarmchat test screen on the iPhone simulator: connected to one peer, with a message that arrived in 8 ms">
@@ -53,7 +53,7 @@ Want the details? Read [`docs/architecture.md`](docs/architecture.md).
 | Send and receive live messages (5–8 ms between simulator and Mac) | ✅ |
 | Simple test screen on iOS and Android | ✅ |
 | Tested on simulator and emulator over the public DHT | ✅ iOS fully; Android connects (sending from its screen still to check) |
-| Tested on two real phones | ⏳ next |
+| Tested on two real phones (iPhone 16 Pro ↔ iPhone 15) | ✅ |
 | Real app screens, QR codes, saved history | ⏳ M2–M3 |
 
 Messages aren't saved yet: they live only while the app is open. 35 automated tests cover the P2P core, including multi-peer tests and a peer that sends bad data.
@@ -145,13 +145,13 @@ docs/         spec, architecture, decisions, milestone reports
 ## Roadmap
 
 - [x] **M0 · Foundation:** Expo app, Bare worklet, typed RPC, identity *(iOS and Android. [Report](docs/milestones/M0-foundation.md))*
-- [ ] **M1 · Live chat:** create and join rooms, peers connect, real-time messages *([Report](docs/milestones/M1-report.md) · [Spec](docs/milestones/M1-live-chat.md))*
+- [x] **M1 · Live chat:** create and join rooms, peers connect, real-time messages *([Report](docs/milestones/M1-report.md) · [Spec](docs/milestones/M1-live-chat.md))*
   - [x] Phase 0: Android build and CI
   - [x] Phase 1: rooms and invite codes
   - [x] Phase 2: peer discovery, hello handshake, join/leave events
   - [x] Phase 3: live messages
   - [x] Phase 4: test screen, tested on simulator and emulator
-  - [ ] Final check on two real phones
+  - [x] Two real phones
 - [ ] **M2 · App structure:** Redux-Saga, room list, QR invites, typing indicator
 - [ ] **M3 · History:** saved identity, messages survive restarts, offline catch-up
 - [ ] **M4 · Mobile polish:** background pause/resume, performance on long chats
