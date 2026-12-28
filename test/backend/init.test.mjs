@@ -1,28 +1,7 @@
-// Runs the real worklet entry point (backend/index.js) in Node over an
-// in-memory duplex pair, talking to it with bare-rpc exactly as the app does.
+// INIT: seed → identity keypair inside the worklet (spec FR-2).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { duplexPair } from 'node:stream';
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-const RPC = require('bare-rpc');
-const start = require('../../backend/index.js');
-const { commands } = require('../../shared/rpc-commands.json');
-
-const SEED = 'aa'.repeat(32);
-
-function connect() {
-  const [workletSide, appSide] = duplexPair();
-  start({ ipc: workletSide });
-  const client = new RPC(appSide);
-  const call = async (command, payload) => {
-    const req = client.request(commands[command]);
-    req.send(JSON.stringify(payload));
-    return JSON.parse(await req.reply('utf8'));
-  };
-  return { call, close: () => { workletSide.destroy(); appSide.destroy(); } };
-}
+import { connect, SEED, OTHER_SEED } from './helpers.mjs';
 
 test('INIT returns a 32-byte public key derived from the seed', async () => {
   const { call, close } = connect();
@@ -57,10 +36,22 @@ test('INIT rejects a bad seed and an empty name', async () => {
   }
 });
 
+test('INIT again: same seed is harmless, a different seed is rejected', async () => {
+  const { call, close } = connect();
+  try {
+    const first = await call('INIT', { seed: SEED, name: 'Alice' });
+    const again = await call('INIT', { seed: SEED, name: 'Alice' });
+    assert.equal(again.publicKey, first.publicKey);
+    await assert.rejects(call('INIT', { seed: OTHER_SEED, name: 'Bob' }), /already initialised/);
+  } finally {
+    close();
+  }
+});
+
 test('unimplemented commands are rejected, not silently ignored', async () => {
   const { call, close } = connect();
   try {
-    await assert.rejects(call('CREATE_ROOM', { name: 'x' }), (err) => err.code === 'UNKNOWN_COMMAND');
+    await assert.rejects(call('LEAVE_ROOM', { roomId: 'x' }), (err) => err.code === 'UNKNOWN_COMMAND');
   } finally {
     close();
   }

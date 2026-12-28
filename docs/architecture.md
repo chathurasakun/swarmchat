@@ -166,6 +166,7 @@ swarm.join(topic) ──► connection (Noise-encrypted, holepunched)
 | `expo-bare-kit` plugin + Metro wrapper; worker `backend/index.js` | ✅ |
 | RPC contract (IDs + types), typed client, backend router | ✅ |
 | `INIT` command: seed → keypair → public key | ✅ |
+| `CREATE_ROOM` / `JOIN_ROOM` with z32 invite codes (no networking yet) | ✅ M1 Phase 1 |
 | Smoke screen showing public key and boot timings | ✅ |
 | Backend tests (Node, real `backend/index.js` over in-memory stream) | ✅ 4 passing |
 | ESLint (expo config), Prettier, Jest preset configured | ✅ (no Jest tests yet) |
@@ -178,6 +179,7 @@ swarmchat/
   backend/              Bare worklet (CommonJS, runs in Bare)
     index.js            entry: start({ ipc }) → bare-rpc router
     handlers.js         command handlers
+    rooms.js            room registry + invite codes (z32)
   shared/
     rpc-commands.json   command + event IDs (both runtimes)
   src/                  React Native app

@@ -43,6 +43,12 @@ On this machine `expo run:ios` reported ports 8081/8082 as busy after compiling,
 **D9. CI on GitHub Actions, Node from `.nvmrc`.**
 One job on `ubuntu-latest`: `npm ci` → `expo lint` → `typecheck` → `test:backend` → `test`. The Node version comes from `.nvmrc` (24), so CI and local tooling can't drift. Native builds are not run in CI (too slow for a demo; checked by hand per milestone).
 
+**D10. Two code styles, both checked by Prettier.**
+`backend/` follows the Holepunch "standard" style (no semicolons, no trailing commas) like the libraries it uses; `backend/.prettierrc` sets that. The React Native app and tests use the root `.prettierrc` (semicolons). `npm run format:check` runs in CI.
+
+**D11. Only canonical invite codes are accepted.**
+52 z-base-32 characters hold 260 bits, but a topic is 256 bits, so the last character has 4 padding bits and several codes decode to the same topic. `decodeInvite` re-encodes and rejects any code that isn't exactly the one we generate. Input is trimmed and lower-cased first, so pasted codes with spaces or capitals still work.
+
 **Baseline (debug builds):**
 
 | Device | Worklet boot | INIT round trip |
