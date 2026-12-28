@@ -1,0 +1,20 @@
+{
+  "commands": {
+    "INIT": 1,
+    "CREATE_ROOM": 2,
+    "JOIN_ROOM": 3,
+    "LEAVE_ROOM": 4,
+    "SEND_MESSAGE": 5,
+    "LOAD_HISTORY": 6,
+    "SET_TYPING": 7,
+    "LIST_ROOMS": 8
+  },
+  "events": {
+    "PEER_JOINED": 100,
+    "PEER_LEFT": 101,
+    "MESSAGE": 102,
+    "TYPING": 103,
+    "ROOM_STATUS": 104,
+    "ERROR": 105
+  }
+}

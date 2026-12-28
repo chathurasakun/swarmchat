@@ -39,3 +39,18 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Swarmchat project rules
+
+Read `docs/spec.md` (requirements, milestones) and `docs/architecture.md` before changing code. Record choices and package versions in `docs/decisions.md`.
+
+1. Work one milestone at a time. Before coding, restate the milestone's FR IDs and "Done when" criteria.
+2. Check current package docs before using any Holepunch (Bare, bare-kit, Hyperswarm, Hypercore) or Expo API. Do not rely on remembered APIs.
+3. `shared/rpc-commands.json` + `src/rpc/contract.ts` are the single source of truth for the RN <-> worklet contract. Change them first.
+4. Node 22 or 24 LTS only (`sodium-native` crashes on Node 23). If the system Node is 23, prefix commands with `npx -p node@24`.
+5. Before declaring a task done, run: `npx expo lint`, `npm run typecheck`, `npm run test:backend`, `npm test`. Report failures honestly.
+6. When the worker gains a dependency with a native addon, re-run `npx expo prebuild`.
+7. Small, focused commits that reference FR IDs, e.g. `feat(rooms): QR join flow [FR-5, FR-6]`.
+8. No features outside the spec without asking. Stretch items only after M5.
+9. Never commit or log seeds, secret keys or keystores.
+10. Explain non-obvious P2P logic with short comments; end each milestone with a plain-language summary.

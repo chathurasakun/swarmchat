@@ -1,98 +1,76 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// M0 smoke screen: boots the worklet, sends INIT and shows the public key the
+// worklet derived. Replaced by onboarding and rooms screens in M2.
+import * as Crypto from 'expo-crypto';
+import { useTheme } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { bootWorklet } from '@/worklet/boot';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+type State =
+  | { phase: 'booting' }
+  | { phase: 'ready'; publicKey: string; bootMs: number; initMs: number }
+  | { phase: 'error'; message: string };
+
+function toHex(bytes: Uint8Array) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export default function HomeScreen() {
+export default function Index() {
+  const { colors } = useTheme();
+  const [state, setState] = useState<State>({ phase: 'booting' });
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { client, bootMs } = await bootWorklet();
+        // M0 only: a fresh seed each launch. M3 persists it in expo-secure-store (FR-1).
+        const seed = toHex(Crypto.getRandomBytes(32));
+        const started = Date.now();
+        const { publicKey } = await client.request('INIT', { seed, name: 'M0 tester' });
+        if (!cancelled) setState({ phase: 'ready', publicKey, bootMs, initMs: Date.now() - started });
+      } catch (err) {
+        if (!cancelled) setState({ phase: 'error', message: err instanceof Error ? err.message : String(err) });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      {state.phase === 'booting' && (
+        <>
+          <ActivityIndicator />
+          <Text style={[styles.label, { color: colors.text }]}>Starting P2P core…</Text>
+        </>
+      )}
+      {state.phase === 'ready' && (
+        <>
+          <Text style={[styles.label, { color: colors.text }]}>Worklet ready</Text>
+          <Text selectable testID="public-key" style={[styles.key, { color: colors.text }]}>
+            {state.publicKey}
+          </Text>
+          <Text style={[styles.meta, { color: colors.text }]}>
+            Boot {state.bootMs} ms · INIT {state.initMs} ms
+          </Text>
+        </>
+      )}
+      {state.phase === 'error' && (
+        <Text testID="boot-error" style={[styles.label, styles.error]}>
+          {state.message}
+        </Text>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+  label: { fontSize: 17, fontWeight: '600' },
+  key: { fontFamily: 'Courier', fontSize: 13, textAlign: 'center' },
+  meta: { fontSize: 13, opacity: 0.6 },
+  error: { color: '#C62828', textAlign: 'center' },
 });

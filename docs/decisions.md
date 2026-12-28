@@ -1,0 +1,43 @@
+# Decisions log
+
+Short records of choices and the versions they were made against. Newest first.
+
+## 2026-12-26 — Foundation (M0)
+
+**Versions checked against npm and upstream READMEs**
+
+| Package | Version |
+|---|---|
+| expo | 58.1.5 (React Native 0.88.2, React 19.3) |
+| expo-bare-kit | 0.4.1 |
+| react-native-bare-kit | 0.17.1 |
+| bare-rpc | 2.2.0 |
+| hypercore-crypto | 3.7.0 |
+| b4a / react-native-b4a | 1.9.1 / 0.1.1 |
+| z32 | 1.1.0 |
+
+**D1. Pack the worker with `expo-bare-kit`, not hand-run `bare-pack`.**
+The spec assumed `bare-pack` + `worklet.start(source)`. Upstream has moved to `bare-stow`, wrapped by the `expo-bare-kit` config plugin and Metro wrapper. The worker exports `start({ ipc })` and is imported as `expo-bare-kit/workers/backend/index`.
+
+**D2. Lifecycle via static `Worklet.update(appState)`.**
+`backend.start()` returns only `{ ipc }`, not the `Worklet` instance. bare-kit's static `Worklet.update / suspend / resume` act on all worklets, which is what FR-20 needs.
+
+**D3. Shared IDs in JSON.**
+`shared/rpc-commands.json` is required by the Bare worker and imported by TypeScript, so IDs can't drift. Payload types stay in `src/rpc/contract.ts`.
+
+**D4. Node 22/24 LTS required.**
+`sodium-native` 5.3 (via `hypercore-crypto`) segfaults on Node 23.4. It works on 22.24 and 24.24. `.nvmrc` = 24; `engines` set in `package.json`.
+
+**D5. Routes live in `src/app/`.**
+The SDK 58 template puts routes under `src/app/`. The spec's `app/` folder is updated to match.
+
+**D6. Bundle ID `dev.swarmchat.app`.**
+Neutral identifier, not tied to a personal domain.
+
+**D7. RPC ID exports are `CommandIds` / `EventIds`, not `Commands` / `Events`.**
+React Native's codegen Babel plugin reserves an export named `Commands` (for `codegenNativeCommands`) and fails the bundle if any module exports it.
+
+**D8. Run Metro separately if `expo run:ios` reports a busy port.**
+On this machine `expo run:ios` reported ports 8081/8082 as busy after compiling, although nothing was listening on them. Workaround: `npx expo start --dev-client` in one terminal, then `npx expo run:ios --no-bundler`.
+
+**Baseline (iPhone 16 Pro simulator, debug build):** worklet boot 124 ms, INIT round trip 7 ms.
