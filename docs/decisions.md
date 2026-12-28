@@ -40,4 +40,12 @@ React Native's codegen Babel plugin reserves an export named `Commands` (for `co
 **D8. Run Metro separately if `expo run:ios` reports a busy port.**
 On this machine `expo run:ios` reported ports 8081/8082 as busy after compiling, although nothing was listening on them. Workaround: `npx expo start --dev-client` in one terminal, then `npx expo run:ios --no-bundler`.
 
-**Baseline (iPhone 16 Pro simulator, debug build):** worklet boot 124 ms, INIT round trip 7 ms.
+**D9. CI on GitHub Actions, Node from `.nvmrc`.**
+One job on `ubuntu-latest`: `npm ci` → `expo lint` → `typecheck` → `test:backend` → `test`. The Node version comes from `.nvmrc` (24), so CI and local tooling can't drift. Native builds are not run in CI (too slow for a demo; checked by hand per milestone).
+
+**Baseline (debug builds):**
+
+| Device | Worklet boot | INIT round trip |
+|---|---|---|
+| iPhone 16 Pro simulator (iOS) | 124 ms | 7 ms |
+| Pixel 8 Pro emulator (Android 15, API 35) | 95 ms | 8 ms |

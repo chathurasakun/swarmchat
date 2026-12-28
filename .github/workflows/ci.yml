@@ -1,0 +1,35 @@
+# Runs on every push to main and every pull request.
+# Node 24 LTS: sodium-native (used by the worklet crypto) crashes on Node 23.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npx expo lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Backend tests (Node, real worklet code)
+        run: npm run test:backend
+
+      - name: App tests (Jest)
+        run: npm test

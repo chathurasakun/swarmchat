@@ -89,8 +89,8 @@ docs/         spec, architecture, decisions
 
 ## Roadmap
 
-- [x] **M0 · Foundation:** Expo app, Bare worklet, typed RPC, identity *(iOS done; Android and CI next. [Report](docs/milestones/M0-foundation.md))*
-- [ ] **M1 · Live chat:** create and join rooms, peers connect, real-time messages
+- [x] **M0 · Foundation:** Expo app, Bare worklet, typed RPC, identity *(iOS and Android. [Report](docs/milestones/M0-foundation.md))*
+- [ ] **M1 · Live chat:** create and join rooms, peers connect, real-time messages *(in progress. [Spec](docs/milestones/M1-live-chat.md))*
 - [ ] **M2 · App structure:** Redux-Saga, room list, QR invites, typing indicator
 - [ ] **M3 · History:** saved identity, messages survive restarts, offline catch-up
 - [ ] **M4 · Mobile polish:** background pause/resume, performance on long chats
@@ -102,6 +102,7 @@ docs/         spec, architecture, decisions
 - [Spec](docs/spec.md): requirements and milestones
 - [Decisions](docs/decisions.md): choices made and why
 - [M0 report](docs/milestones/M0-foundation.md): what was built, problems hit, and fixes
+- [M1 spec](docs/milestones/M1-live-chat.md): live chat plan, phases and progress
 
 ## Limits
 
