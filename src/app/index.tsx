@@ -19,7 +19,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { type ChatMessage, useDevChat } from '@/dev/useDevChat';
 
@@ -27,7 +27,6 @@ type Room = { roomId: string; inviteCode?: string };
 
 export default function DevChatScreen() {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const { join } = useLocalSearchParams<{ join?: string }>();
   const { session, rooms, lastError, createRoom, joinRoom, sendMessage } = useDevChat();
 
@@ -90,11 +89,11 @@ export default function DevChatScreen() {
     <KeyboardAvoidingView
       style={[styles.flex, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      // The header sits above this view: status bar inset + 44 pt nav bar.
-      keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + IOS_NAV_BAR_HEIGHT : 0}
     >
-      {/* Top is covered by the header; pad the home indicator and the sides. */}
-      <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.screen}>
+      {/* No system header (it's see-through from iOS 26), so pad every edge. */}
+      <SafeAreaView style={styles.screen}>
+        <Text style={[styles.title, text]}>Swarmchat</Text>
+
         {/* Identity */}
         <View style={[styles.card, { borderColor: colors.border }]}>
           <Text testID="my-name" style={[styles.label, text]}>
@@ -222,14 +221,13 @@ function Button(props: { testID: string; title: string; onPress: () => void; col
   );
 }
 
-const IOS_NAV_BAR_HEIGHT = 44;
-
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: 12, gap: 10 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 10, padding: 12, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   flex: { flex: 1 },
+  title: { fontSize: 22, fontWeight: '700', textAlign: 'center' },
   label: { fontSize: 17, fontWeight: '600' },
   mono: { fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace', fontSize: 12 },
   meta: { fontSize: 12, opacity: 0.6 },

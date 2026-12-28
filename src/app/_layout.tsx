@@ -7,7 +7,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Stack screenOptions={{ title: 'Swarmchat' }} />
+        <Stack screenOptions={{ title: 'Swarmchat', headerShown: false }} />
       </ThemeProvider>
     </SafeAreaProvider>
   );
