@@ -21,7 +21,7 @@
 ```
 ┌──────────────────────────── iOS / Android app process ────────────────────────────┐
 │                                                                                   │
-│  React Native JS thread (Hermes)               Bare worklet thread (V8 default)   │
+│  React Native JS thread (Hermes)               Bare worklet thread (JSC/V8)       │
 │  ┌──────────────────────────────┐              ┌───────────────────────────────┐  │
 │  │ Screens (Expo Router)        │              │ backend/index.js              │  │
 │  │   src/app/*                  │              │   RPC server (bare-rpc)       │  │
@@ -211,7 +211,7 @@ swarmchat/
 
 ## 13. Questions for your review
 
-1. **Worklet JS engine.** V8 is the default. Switching to JavaScriptCore on iOS and QuickJS on Android makes the app much smaller, but performance is different. Recommendation: stay on V8 for the demo, and mention the trade-off in the README.
+1. **Worklet JS engine.** V8 is the default. Switching to JavaScriptCore on iOS and QuickJS on Android makes the app much smaller, but performance is different. Recommendation: stay on V8 for the demo, and mention the trade-off in the README. *Update (M1, D21): iOS now uses JavaScriptCore so the app can be signed without a special Apple capability; Android stays on V8.*
 2. **Node version.** Your system Node is 23.4, which is past end of life, and the crypto addon crashes on it. I'm running tooling through Node 24 LTS with `npx -p node@24` for now. Recommendation: install Node 24 LTS (`brew install node@24`).
 3. **RPC client.** Use bare-rpc directly (current), or the bare-stow harness's built-in `client` option? Recommendation: keep it direct, because the contract stays explicit and easy to test.
 4. **Payload encoding.** JSON now, compact-encoding later only if profiling shows the need. OK?

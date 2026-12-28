@@ -80,6 +80,9 @@ The emulator's user-mode NAT lets the app open connections but blocks incoming h
 **D20. Dev tools for one-person testing.**
 `npm run peer` (`scripts/peer.js`) runs the real `backend/` code in Node as a terminal chat peer on the public DHT, and the dev screen accepts `swarmchat://?join=<code>`. Both exist so one person with one phone (or only simulators) can test P2P. Neither ships in the app's logic: the dev screen is replaced in M2.
 
+**D21. The iOS worklet runs on JavaScriptCore, not V8.**
+V8 on iOS needs the `extended-virtual-addressing` entitlement, which only an app ID registered with that capability in the Apple Developer portal can carry. Plain team or wildcard profiles can't, so a phone install failed at signing. With `ios.engine: "javascriptcore"` in the `expo-bare-kit` plugin options the entitlement goes away and the app installs with any development profile. It also makes the iOS app smaller. Android stays on V8. Trade-off: JSC runs the P2P code with different performance from V8, so iOS numbers from M1 Phase 4 onward are on JSC. First run on an iPhone 16 Pro (iOS 27, Release build) started and kept running.
+
 **Baseline (debug builds):**
 
 | Device | Worklet boot | INIT round trip |

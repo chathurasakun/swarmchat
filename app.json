@@ -34,9 +34,10 @@
       [
         "expo-bare-kit",
         {
-          "workers": [
-            "backend/index.js"
-          ]
+          "workers": ["backend/index.js"],
+          "ios": {
+            "engine": "javascriptcore"
+          }
         }
       ]
     ],
@@ -44,9 +45,6 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "platforms": [
-      "ios",
-      "android"
-    ]
+    "platforms": ["ios", "android"]
   }
 }
