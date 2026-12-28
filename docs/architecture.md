@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft for review · 26 Dec 2026 |
 | **Scope** | Whole app. §10 marks what exists today (foundation) and what is planned |
-| **Related** | [`spec.md`](./spec.md) (requirements, milestones) · [`decisions.md`](./decisions.md) (choices, versions) |
+| **Related** | [`spec.md`](./spec.md) (requirements, milestones) · [`decisions.md`](./decisions.md) (choices, versions) · [`milestones/`](./milestones/) (reports) |
 
 ---
 
