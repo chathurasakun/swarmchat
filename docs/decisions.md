@@ -71,6 +71,15 @@ Protomux rejects a channel offer at once if the receiving side hasn't opened the
 **D17. Own messages come back as `MESSAGE` events.**
 `SEND_MESSAGE` replies `{ id, ts }` and also emits `MESSAGE` with `mine: true`. The UI then has one path for every message; in M2 the saga uses the `id` to match an optimistic message to its confirmation.
 
+**D18. The worklet and identity live on `globalThis` in the app.**
+Fast Refresh re-runs modules and effects in development. With the "already booted" flag in a module variable, a hot reload started a second worklet with a new identity while the first kept running unseen. `bootWorklet()` and the dev screen's INIT are now memoised on `globalThis`, so hot reloads reuse them. A full JS reload still starts fresh, which is expected until the seed is persisted (M3).
+
+**D19. Android emulator networking: connect out, not in.**
+The emulator's user-mode NAT lets the app open connections but blocks incoming hole-punching, so an emulator that creates a room can't be reached. Joining from the emulator works. Real devices don't have this layer. Test plan: create rooms on the iOS simulator, a phone or `npm run peer`, and join from the emulator.
+
+**D20. Dev tools for one-person testing.**
+`npm run peer` (`scripts/peer.js`) runs the real `backend/` code in Node as a terminal chat peer on the public DHT, and the dev screen accepts `swarmchat://?join=<code>`. Both exist so one person with one phone (or only simulators) can test P2P. Neither ships in the app's logic: the dev screen is replaced in M2.
+
 **Baseline (debug builds):**
 
 | Device | Worklet boot | INIT round trip |

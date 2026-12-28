@@ -6,7 +6,7 @@
 
 Phones find each other and talk directly over an encrypted connection. The P2P core runs **on the phone** inside a [Bare](https://github.com/holepunchto/bare) worklet, and React Native only draws the screens.
 
-> 🚧 **Work in progress.** The P2P core can already create rooms, find peers over the network and swap names, all covered by tests. Live messages are being built now, and the chat screens come after that. See [what works today](#what-works-today) and the [roadmap](#roadmap).
+> 🚧 **Work in progress.** Live P2P chat works: create a room, share the code, and chat in real time between devices, with no server. It runs on a simple test screen for now; the real app screens and saved history come next. See [what works today](#what-works-today) and the [roadmap](#roadmap).
 
 ---
 
@@ -41,12 +41,14 @@ Want the details? Read [`docs/architecture.md`](docs/architecture.md).
 | Feature | Status |
 |---|---|
 | App starts the P2P core and creates your key pair (iOS and Android) | ✅ |
-| Create a room and get an invite code; join with a pasted code | ✅ P2P core |
-| Peers find each other, swap names, and see who joins or leaves | ✅ P2P core, tested with 2–3 peers |
-| Send and receive live messages | 🚧 building now |
-| Chat screens on the phone | ⏳ next (M1 Phase 4) |
+| Create a room and get an invite code; join with a pasted code | ✅ |
+| Peers find each other, swap names, and see who joins or leaves | ✅ |
+| Send and receive live messages (5–8 ms between simulator and Mac) | ✅ |
+| Simple test screen on iOS and Android | ✅ |
+| Tested on two real phones | ⏳ next |
+| Real app screens, QR codes, saved history | ⏳ M2–M3 |
 
-"✅ P2P core" means it works and is tested in the worklet code, but there's no screen for it yet. Today the app itself shows "Worklet ready" and your public key.
+Messages aren't saved yet: they live only while the app is open.
 
 ## Tech stack
 
@@ -76,7 +78,26 @@ npm install
 npm run ios        # or: npm run android
 ```
 
-You should see **"Worklet ready"** and your public key. On start the app also joins the public DHT, so it needs a network connection.
+The app starts with a generated name (like `iPhone-417`) and your public key. It joins the public DHT, so it needs a network connection.
+
+### Try a chat
+
+1. On one device tap **Create room**, then **Share** the code to the other device.
+2. On the other device paste the code and tap **Join**. Within a few seconds both show **connected · 1 peer**.
+3. Send messages both ways. The grey line under each message shows how long it took to arrive.
+
+**Only one device?** Chat with it from your Mac's terminal (same Wi-Fi):
+
+```sh
+npm run peer -- --create        # prints an invite code; paste it into the app
+npm run peer -- <invite code>   # or join a room the app created
+```
+
+Type a line and press Enter to send.
+
+> **Testing on the Android emulator?** It can join rooms but can't be reached when it creates one (the emulator's extra NAT layer blocks incoming connections). Create the room on the other device. Real phones don't have this problem.
+>
+> **iOS simulator shortcut:** `xcrun simctl openurl booted "swarmchat://?join=<invite code>"` joins a room without typing.
 
 > **Port busy error?** If `npm run ios` says the port is busy after building, run Metro separately:
 > `npx expo start --dev-client` in one terminal, then `npx expo run:ios --no-bundler` in another.
@@ -103,10 +124,12 @@ backend/      P2P core: runs in the Bare worklet
   swarm.js      finding peers, one channel per room
   protocol.js   messages peers send each other
 shared/       command and event IDs used by both sides
-src/app/      screens (Expo Router)
+src/app/      screens (Expo Router); today a test chat screen
+src/dev/      state for the test screen (replaced by Redux in M2)
 src/rpc/      typed RPC contract and client
 src/worklet/  starts the worklet
 test/         P2P core tests, incl. multi-peer tests
+scripts/      dev tools: terminal chat peer
 docs/         spec, architecture, decisions, milestone reports
 .github/      CI workflow
 ```
@@ -118,8 +141,9 @@ docs/         spec, architecture, decisions, milestone reports
   - [x] Phase 0: Android build and CI
   - [x] Phase 1: rooms and invite codes
   - [x] Phase 2: peer discovery, hello handshake, join/leave events
-  - [ ] Phase 3: live messages
-  - [ ] Phase 4: test screen and a two-device test
+  - [x] Phase 3: live messages
+  - [x] Phase 4: test screen, tested on simulator and emulator
+  - [ ] Final check on two real phones
 - [ ] **M2 · App structure:** Redux-Saga, room list, QR invites, typing indicator
 - [ ] **M3 · History:** saved identity, messages survive restarts, offline catch-up
 - [ ] **M4 · Mobile polish:** background pause/resume, performance on long chats
@@ -131,7 +155,7 @@ docs/         spec, architecture, decisions, milestone reports
 - [Spec](docs/spec.md): requirements and milestones
 - [Decisions](docs/decisions.md): choices made and why
 - [M0 report](docs/milestones/M0-foundation.md): what was built, problems hit, and fixes
-- [M1 spec](docs/milestones/M1-live-chat.md): live chat plan, phases and progress
+- [M1 spec and results](docs/milestones/M1-live-chat.md): live chat plan, phases, test results
 
 ## Limits
 

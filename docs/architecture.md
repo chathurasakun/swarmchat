@@ -170,6 +170,7 @@ swarm.join(topic) ──► connection (Noise-encrypted, holepunched)
 | `CREATE_ROOM` / `JOIN_ROOM` with z32 invite codes | ✅ M1 Phase 1 |
 | Hyperswarm + Protomux `swarmchat/v1`, HELLO handshake, `PEER_JOINED` / `PEER_LEFT` / `ROOM_STATUS` | ✅ M1 Phase 2 |
 | `SEND_MESSAGE` → `CHAT` → `MESSAGE` live messages (in memory, not saved) | ✅ M1 Phase 3 |
+| Dev chat screen; `npm run peer` terminal peer | ✅ M1 Phase 4 (verified on simulator/emulator; physical devices pending) |
 | Smoke screen showing public key and boot timings | ✅ |
 | Backend tests (Node, real `backend/index.js` over in-memory stream) | ✅ 4 passing |
 | ESLint (expo config), Prettier, Jest preset configured | ✅ (no Jest tests yet) |
@@ -188,10 +189,12 @@ swarmchat/
   shared/
     rpc-commands.json   command + event IDs (both runtimes)
   src/                  React Native app
-    app/                Expo Router screens (_layout.tsx, index.tsx)
+    app/                Expo Router screens (_layout.tsx, index.tsx = M1 dev chat screen)
+    dev/                useDevChat.ts: dev screen state (replaced by Redux in M2)
     rpc/                contract.ts, client.ts
     worklet/            boot.ts
   test/backend/         Node tests for the worklet
+  scripts/peer.js       terminal chat peer (dev tool, same backend code)
   docs/                 architecture.md, spec.md, decisions.md
   app.json              Expo config incl. expo-bare-kit plugin
   metro.config.js       withBareKit wrapper
