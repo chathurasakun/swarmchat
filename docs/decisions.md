@@ -65,6 +65,12 @@ Protomux rejects a channel offer at once if the receiving side hasn't opened the
 **D15. Tests never use the public DHT.**
 `createBackend(ipc, { bootstrap })`: unit tests pass `[]` (an isolated DHT), two-peer tests pass a local `hyperdht/testnet` on 127.0.0.1. The app passes nothing and uses the public DHT. `node --test --test-timeout=60000` so a networking bug fails a test instead of hanging CI.
 
+**D16. A message's author comes from the connection, not the message.**
+`CHAT` carries only `{ id, text, ts, seq }`. The receiver fills in `authorKey` from the connection's `remotePublicKey`, which the Noise handshake proved, and `authorName` from that peer's HELLO. Any extra fields a peer sends (such as `authorKey` or `mine`) are dropped by `parseChat`. So a peer can't post in someone else's name.
+
+**D17. Own messages come back as `MESSAGE` events.**
+`SEND_MESSAGE` replies `{ id, ts }` and also emits `MESSAGE` with `mine: true`. The UI then has one path for every message; in M2 the saga uses the `id` to match an optimistic message to its confirmation.
+
 **Baseline (debug builds):**
 
 | Device | Worklet boot | INIT round trip |

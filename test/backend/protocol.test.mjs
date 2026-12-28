@@ -29,3 +29,41 @@ test('invalid HELLOs give null', () => {
   ];
   for (const hello of bad) assert.equal(parseHello(hello), null, JSON.stringify(hello));
 });
+
+// --- CHAT ----------------------------------------------------------------
+
+const { parseChat, validText, TEXT_MAX } = require('../../backend/protocol.js');
+const goodChat = { id: 'ab'.repeat(16), text: 'hello', ts: 1767000000000, seq: 0 };
+
+test('text rule: 1 to 2,000 characters, not only whitespace', () => {
+  assert.equal(TEXT_MAX, 2000);
+  assert.ok(validText('hi'));
+  assert.ok(validText('x'.repeat(2000)));
+  assert.ok(validText('  padded  '));
+  for (const bad of ['', '   ', '\n\t', 'x'.repeat(2001), null, 42, undefined]) {
+    assert.equal(validText(bad), false, JSON.stringify(bad));
+  }
+});
+
+test('a valid CHAT passes and extra fields are dropped', () => {
+  assert.deepEqual(parseChat({ ...goodChat, mine: true, authorKey: 'spoofed' }), goodChat);
+});
+
+test('invalid CHATs give null', () => {
+  const bad = [
+    null,
+    'hello',
+    {},
+    { ...goodChat, id: 'short' },
+    { ...goodChat, id: 'AB'.repeat(16) }, // upper-case hex is not what we send
+    { ...goodChat, text: '' },
+    { ...goodChat, text: 'x'.repeat(2001) },
+    { ...goodChat, text: 5 },
+    { ...goodChat, ts: '1767000000000' },
+    { ...goodChat, ts: -1 },
+    { ...goodChat, ts: 1.5 },
+    { ...goodChat, seq: -1 },
+    { ...goodChat, seq: null },
+  ];
+  for (const chat of bad) assert.equal(parseChat(chat), null, JSON.stringify(chat));
+});

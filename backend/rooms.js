@@ -82,7 +82,10 @@ class Rooms {
       roomId: b4a.toString(topic, 'hex'),
       topic,
       name,
-      inviteCode: encodeInvite(topic)
+      inviteCode: encodeInvite(topic),
+      // Our own message counter in this room. In M3 this becomes our
+      // Hypercore length (each message's index in our log).
+      seq: 0
     }
     this._rooms.set(room.roomId, room)
     return room

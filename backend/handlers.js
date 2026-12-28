@@ -5,6 +5,7 @@ const crypto = require('hypercore-crypto')
 const b4a = require('b4a')
 const { Rooms, decodeInvite, validRoomName, ROOM_NAME_MAX } = require('./rooms')
 const { Network } = require('./swarm')
+const { validText, TEXT_MAX } = require('./protocol')
 
 const SEED_BYTES = 32
 const NAME_MAX = 32
@@ -70,6 +71,22 @@ function createHandlers({ emit = () => {}, bootstrap } = {}) {
       const { room } = rooms.join(topic)
       network.join(room) // no-op if already joined
       return { roomId: room.roomId }
+    },
+
+    SEND_MESSAGE({ roomId, text }) {
+      requireInit('SEND_MESSAGE')
+      const room = typeof roomId === 'string' ? rooms.get(roomId) : null
+      if (!room) throw new Error('SEND_MESSAGE: unknown room')
+      if (!validText(text)) throw new Error(`SEND_MESSAGE: text must be 1-${TEXT_MAX} characters`)
+
+      const message = {
+        id: b4a.toString(crypto.randomBytes(16), 'hex'),
+        text,
+        ts: Date.now(),
+        seq: room.seq++
+      }
+      network.send(room.roomId, message)
+      return { id: message.id, ts: message.ts }
     },
 
     // Exposed for later phases and tests; not RPC commands.

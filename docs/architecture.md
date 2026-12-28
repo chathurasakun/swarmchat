@@ -128,7 +128,8 @@ swarm.join(topic) ──► connection (Noise-encrypted, holepunched)
                          │
                          ├─ Protomux channel 'swarmchat/v1' (id = topic)
                          │     HELLO  { name, appVersion }  (channel handshake; coreKey in M3)
-                         │     TYPING { typing }            (ephemeral)
+                         │     CHAT   { id, text, ts, seq } (M1, live only)
+                         │     TYPING { typing }            (ephemeral, M2)
                          │
                          └─ corestore.replicate(connection)
                                own core   (writer: me)       ─┐
@@ -168,6 +169,7 @@ swarm.join(topic) ──► connection (Noise-encrypted, holepunched)
 | `INIT` command: seed → keypair → public key | ✅ |
 | `CREATE_ROOM` / `JOIN_ROOM` with z32 invite codes | ✅ M1 Phase 1 |
 | Hyperswarm + Protomux `swarmchat/v1`, HELLO handshake, `PEER_JOINED` / `PEER_LEFT` / `ROOM_STATUS` | ✅ M1 Phase 2 |
+| `SEND_MESSAGE` → `CHAT` → `MESSAGE` live messages (in memory, not saved) | ✅ M1 Phase 3 |
 | Smoke screen showing public key and boot timings | ✅ |
 | Backend tests (Node, real `backend/index.js` over in-memory stream) | ✅ 4 passing |
 | ESLint (expo config), Prettier, Jest preset configured | ✅ (no Jest tests yet) |
@@ -182,7 +184,7 @@ swarmchat/
     handlers.js         command handlers
     rooms.js            room registry + invite codes (z32)
     swarm.js            Hyperswarm + Protomux: peers per room
-    protocol.js         swarmchat/v1 wire messages (HELLO)
+    protocol.js         swarmchat/v1 wire messages (HELLO, CHAT) + validation
   shared/
     rpc-commands.json   command + event IDs (both runtimes)
   src/                  React Native app
