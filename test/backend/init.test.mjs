@@ -9,7 +9,7 @@ test('INIT returns a 32-byte public key derived from the seed', async () => {
     const { publicKey } = await call('INIT', { seed: SEED, name: 'Alice' });
     assert.match(publicKey, /^[0-9a-f]{64}$/);
   } finally {
-    close();
+    await close();
   }
 });
 
@@ -21,8 +21,8 @@ test('INIT is deterministic: same seed gives same key across sessions', async ()
     const second = await b.call('INIT', { seed: SEED, name: 'Alice' });
     assert.equal(first.publicKey, second.publicKey);
   } finally {
-    a.close();
-    b.close();
+    await a.close();
+    await b.close();
   }
 });
 
@@ -32,7 +32,7 @@ test('INIT rejects a bad seed and an empty name', async () => {
     await assert.rejects(call('INIT', { seed: 'abc', name: 'Alice' }), /seed must be 32 bytes/);
     await assert.rejects(call('INIT', { seed: SEED, name: '   ' }), /name must be/);
   } finally {
-    close();
+    await close();
   }
 });
 
@@ -44,7 +44,7 @@ test('INIT again: same seed is harmless, a different seed is rejected', async ()
     assert.equal(again.publicKey, first.publicKey);
     await assert.rejects(call('INIT', { seed: OTHER_SEED, name: 'Bob' }), /already initialised/);
   } finally {
-    close();
+    await close();
   }
 });
 
@@ -53,6 +53,6 @@ test('unimplemented commands are rejected, not silently ignored', async () => {
   try {
     await assert.rejects(call('LEAVE_ROOM', { roomId: 'x' }), (err) => err.code === 'UNKNOWN_COMMAND');
   } finally {
-    close();
+    await close();
   }
 });

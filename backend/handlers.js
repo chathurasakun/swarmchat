@@ -4,14 +4,21 @@
 const crypto = require('hypercore-crypto')
 const b4a = require('b4a')
 const { Rooms, decodeInvite, validRoomName, ROOM_NAME_MAX } = require('./rooms')
+const { Network } = require('./swarm')
 
 const SEED_BYTES = 32
 const NAME_MAX = 32
 
-function createHandlers() {
+/**
+ * @param {object} [opts]
+ * @param {(event: string, payload: object) => void} [opts.emit]  sends an event to React Native
+ * @param {Array} [opts.bootstrap]  DHT bootstrap nodes (tests use a local testnet)
+ */
+function createHandlers({ emit = () => {}, bootstrap } = {}) {
   // Identity lives only inside the worklet. The secret key is never sent
   // back to React Native (spec FR-2).
   let identity = null
+  let network = null // started by INIT, because it needs the identity keypair
   const rooms = new Rooms()
 
   // Every command except INIT needs an identity first.
@@ -40,6 +47,7 @@ function createHandlers() {
         }
       } else {
         identity = { keyPair, name: name.trim() }
+        network = new Network({ keyPair, name: identity.name, bootstrap, emit })
       }
 
       return { publicKey: b4a.toString(identity.keyPair.publicKey, 'hex') }
@@ -51,6 +59,7 @@ function createHandlers() {
         throw new Error(`CREATE_ROOM: name must be 1-${ROOM_NAME_MAX} characters`)
       }
       const room = rooms.create(name)
+      network.join(room)
       return { roomId: room.roomId, inviteCode: room.inviteCode }
     },
 
@@ -59,6 +68,7 @@ function createHandlers() {
       const topic = decodeInvite(inviteCode)
       if (!topic) throw new Error('JOIN_ROOM: invalid invite code')
       const { room } = rooms.join(topic)
+      network.join(room) // no-op if already joined
       return { roomId: room.roomId }
     },
 
@@ -68,6 +78,12 @@ function createHandlers() {
     },
     _rooms() {
       return rooms
+    },
+    _network() {
+      return network
+    },
+    async _close() {
+      if (network) await network.destroy()
     }
   }
 }

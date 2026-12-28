@@ -1,6 +1,6 @@
 # Decisions log
 
-Short records of choices and the versions they were made against. Newest first.
+Short records of choices and the versions they were made against. Numbered in the order they were made.
 
 ## 2026-12-26 — Foundation (M0)
 
@@ -15,6 +15,10 @@ Short records of choices and the versions they were made against. Newest first.
 | hypercore-crypto | 3.7.0 |
 | b4a / react-native-b4a | 1.9.1 / 0.1.1 |
 | z32 | 1.1.0 |
+| hyperswarm | 4.17.2 (native addons: sodium-native 5.3.0, udx-native 1.22.3) |
+| protomux | 3.13.1 |
+| compact-encoding | 3.8.0 |
+| hyperdht (dev, testnet only) | 6.37.0 |
 
 **D1. Pack the worker with `expo-bare-kit`, not hand-run `bare-pack`.**
 The spec assumed `bare-pack` + `worklet.start(source)`. Upstream has moved to `bare-stow`, wrapped by the `expo-bare-kit` config plugin and Metro wrapper. The worker exports `start({ ipc })` and is imported as `expo-bare-kit/workers/backend/index`.
@@ -49,9 +53,25 @@ One job on `ubuntu-latest`: `npm ci` → `expo lint` → `typecheck` → `test:b
 **D11. Only canonical invite codes are accepted.**
 52 z-base-32 characters hold 260 bits, but a topic is 256 bits, so the last character has 4 padding bits and several codes decode to the same topic. `decodeInvite` re-encodes and rejects any code that isn't exactly the one we generate. Input is trimmed and lower-cased first, so pasted codes with spaces or capitals still work.
 
+**D12. HELLO is the Protomux channel handshake.**
+Protomux channels can carry a handshake that is sent with the channel open. Using it for HELLO means `onopen(hello)` already has the peer's name, so there is no "connected but nameless" state to handle.
+
+**D13. A Protomux `pair` handler answers room channels.**
+Protomux rejects a channel offer at once if the receiving side hasn't opened the same protocol and id, unless a `pair` handler is registered. Each connection registers one for `swarmchat/v1`: if the offered id is a room we're in, we open our side. Together with offering every joined room on connect (and on every existing connection when joining), peers pair up in shared rooms whoever joins first.
+
+**D14. Hyperswarm uses the identity keypair.**
+`new Hyperswarm({ keyPair })` with the keypair from INIT, so `socket.remotePublicKey` is the peer's identity key. Verified by the two-peer test (`PEER_JOINED.peerKey` equals the other side's INIT public key).
+
+**D15. Tests never use the public DHT.**
+`createBackend(ipc, { bootstrap })`: unit tests pass `[]` (an isolated DHT), two-peer tests pass a local `hyperdht/testnet` on 127.0.0.1. The app passes nothing and uses the public DHT. `node --test --test-timeout=60000` so a networking bug fails a test instead of hanging CI.
+
 **Baseline (debug builds):**
 
 | Device | Worklet boot | INIT round trip |
 |---|---|---|
-| iPhone 16 Pro simulator (iOS) | 124 ms | 7 ms |
-| Pixel 8 Pro emulator (Android 15, API 35) | 95 ms | 8 ms |
+| iPhone 16 Pro simulator (iOS), M0 | 124 ms | 7 ms |
+| iPhone 16 Pro simulator (iOS), M1 Phase 2 (Hyperswarm loaded) | 172 ms | 9 ms |
+| Pixel 8 Pro emulator (Android 15, API 35), M0 | 95 ms | 8 ms |
+| Pixel 8 Pro emulator (Android 15, API 35), M1 Phase 2 (Hyperswarm loaded) | 260 ms | 81 ms |
+
+Single cold-start samples, debug builds. INIT now also creates the Hyperswarm/DHT instance (binds a UDP socket), so it is slower than in M0. Proper measurements (several runs, release build) are M4 work (NFR-2).

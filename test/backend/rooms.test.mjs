@@ -56,7 +56,7 @@ test('commands before INIT are rejected', async () => {
     await assert.rejects(call('CREATE_ROOM', { name: 'Team' }), /CREATE_ROOM: not initialised/);
     await assert.rejects(call('JOIN_ROOM', { inviteCode: 'x' }), /JOIN_ROOM: not initialised/);
   } finally {
-    close();
+    await close();
   }
 });
 
@@ -67,7 +67,7 @@ test('CREATE_ROOM returns a roomId and an invite code for the same topic', async
     assert.match(roomId, /^[0-9a-f]{64}$/);
     assert.equal(Buffer.from(decodeInvite(inviteCode)).toString('hex'), roomId);
   } finally {
-    close();
+    await close();
   }
 });
 
@@ -78,7 +78,7 @@ test('CREATE_ROOM gives every room a new random topic', async () => {
     const b = await call('CREATE_ROOM', { name: 'Two' });
     assert.notEqual(a.roomId, b.roomId);
   } finally {
-    close();
+    await close();
   }
 });
 
@@ -89,7 +89,7 @@ test('CREATE_ROOM rejects an empty or too-long name', async () => {
     await assert.rejects(call('CREATE_ROOM', { name: 'x'.repeat(33) }), /name must be 1-32/);
     await assert.rejects(call('CREATE_ROOM', {}), /name must be 1-32/);
   } finally {
-    close();
+    await close();
   }
 });
 
@@ -101,8 +101,8 @@ test('JOIN_ROOM with a code from another device gives the same roomId', async ()
     const joined = await bob.call('JOIN_ROOM', { inviteCode: created.inviteCode });
     assert.equal(joined.roomId, created.roomId);
   } finally {
-    alice.close();
-    bob.close();
+    await alice.close();
+    await bob.close();
   }
 });
 
@@ -115,7 +115,7 @@ test('JOIN_ROOM twice is a no-op, including your own room', async () => {
     assert.equal(first.roomId, created.roomId);
     assert.equal(second.roomId, created.roomId);
   } finally {
-    close();
+    await close();
   }
 });
 
@@ -126,6 +126,6 @@ test('JOIN_ROOM rejects invalid codes with a clear error', async () => {
     await assert.rejects(call('JOIN_ROOM', { inviteCode: '' }), /JOIN_ROOM: invalid invite code/);
     await assert.rejects(call('JOIN_ROOM', {}), /JOIN_ROOM: invalid invite code/);
   } finally {
-    close();
+    await close();
   }
 });

@@ -126,8 +126,8 @@ Room = 32-byte random topic   (invite code = z-base-32 of topic)
 
 swarm.join(topic) ──► connection (Noise-encrypted, holepunched)
                          │
-                         ├─ Protomux channel 'swarmchat/v1'
-                         │     HELLO  { name, coreKey, roomTopic, appVersion }
+                         ├─ Protomux channel 'swarmchat/v1' (id = topic)
+                         │     HELLO  { name, appVersion }  (channel handshake; coreKey in M3)
                          │     TYPING { typing }            (ephemeral)
                          │
                          └─ corestore.replicate(connection)
@@ -166,7 +166,8 @@ swarm.join(topic) ──► connection (Noise-encrypted, holepunched)
 | `expo-bare-kit` plugin + Metro wrapper; worker `backend/index.js` | ✅ |
 | RPC contract (IDs + types), typed client, backend router | ✅ |
 | `INIT` command: seed → keypair → public key | ✅ |
-| `CREATE_ROOM` / `JOIN_ROOM` with z32 invite codes (no networking yet) | ✅ M1 Phase 1 |
+| `CREATE_ROOM` / `JOIN_ROOM` with z32 invite codes | ✅ M1 Phase 1 |
+| Hyperswarm + Protomux `swarmchat/v1`, HELLO handshake, `PEER_JOINED` / `PEER_LEFT` / `ROOM_STATUS` | ✅ M1 Phase 2 |
 | Smoke screen showing public key and boot timings | ✅ |
 | Backend tests (Node, real `backend/index.js` over in-memory stream) | ✅ 4 passing |
 | ESLint (expo config), Prettier, Jest preset configured | ✅ (no Jest tests yet) |
@@ -180,6 +181,8 @@ swarmchat/
     index.js            entry: start({ ipc }) → bare-rpc router
     handlers.js         command handlers
     rooms.js            room registry + invite codes (z32)
+    swarm.js            Hyperswarm + Protomux: peers per room
+    protocol.js         swarmchat/v1 wire messages (HELLO)
   shared/
     rpc-commands.json   command + event IDs (both runtimes)
   src/                  React Native app
