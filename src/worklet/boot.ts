@@ -5,19 +5,25 @@ import backend from 'expo-bare-kit/workers/backend/index';
 
 import { RpcClient } from '@/rpc/client';
 
-let booting: Promise<{ client: RpcClient; bootMs: number }> | null = null;
+type Booted = { client: RpcClient; bootMs: number };
 
-/** Boots the worklet once; later calls reuse the same instance. */
-export function bootWorklet() {
-  if (!booting) {
-    booting = (async () => {
+// Kept on globalThis, not in a module variable: Fast Refresh re-runs this
+// module in development, and a module variable would be reset, starting a
+// second worklet while the first one keeps running unseen.
+const g = globalThis as typeof globalThis & { __swarmchatWorklet?: Promise<Booted> };
+
+/** Boots the worklet once; later calls (and Fast Refresh) reuse the same instance. */
+export function bootWorklet(): Promise<Booted> {
+  if (!g.__swarmchatWorklet) {
+    const booting = (async () => {
       const started = Date.now();
       const { ipc } = await backend.start();
       return { client: new RpcClient(ipc), bootMs: Date.now() - started };
     })();
+    g.__swarmchatWorklet = booting;
     booting.catch(() => {
-      booting = null; // allow a retry after a failed boot
+      g.__swarmchatWorklet = undefined; // allow a retry after a failed boot
     });
   }
-  return booting;
+  return g.__swarmchatWorklet;
 }
