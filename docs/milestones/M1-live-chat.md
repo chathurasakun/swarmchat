@@ -223,7 +223,7 @@ Timing is measured as the gap between the sender's `ts` and the receiver's arriv
 1. **Devices for the final test.** What do you have: two real phones (which models), or one phone and one simulator/emulator? *Recommendation:* one real iPhone or Android phone plus a simulator on the same Wi-Fi is fine for M1. Two real phones are needed for the final M5 demo.
 2. **Review rhythm.** Do you want me to stop after **each phase** for your review, or run Phases 1–3 together (they're all backend + tests) and stop before Phase 4? *Recommendation:* stop after each phase, since you want to understand every step.
 3. **`ROOM_STATUS` in M1.** It's officially part of M4 (NFR-5), but a basic version is a few lines and makes the dev screen much clearer. Include it? *Recommendation:* yes.
-4. **Architecture questions (architecture.md §13).** Unless you say otherwise, I'll go with the recommendations: V8 engine, keep bare-rpc direct, JSON payloads, and per-user cores (with Autobase as a stretch goal).
+4. **Architecture questions (architecture.md §13).** Unless you say otherwise, I'll go with the recommendations: V8 engine, keep bare-rpc direct, JSON payloads, and per-user cores (with Autobase as a stretch goal). *(Later in Phase 4, iOS moved to JavaScriptCore so the app could be signed for real phones; Android stays on V8. See D21.)*
 5. **Node 24.** Everything works with the `npx -p node@24` prefix, but installing it (`brew install node@24`) makes your own terminal commands simpler. Optional.
 
 ---
@@ -236,7 +236,7 @@ Timing is measured as the gap between the sender's `ts` and the receiver's arriv
 | 1 · Rooms + invites | ✅ Done | `backend/rooms.js` (registry + z32 codes), `CREATE_ROOM` / `JOIN_ROOM` in `handlers.js`, re-`INIT` rule. Tests 4 → 16. Only canonical codes accepted (D11). Prettier check added to CI (D10) |
 | 2 · Swarm + HELLO | ✅ Done | `backend/swarm.js` (Hyperswarm + Protomux, peer tracking), `backend/protocol.js` (HELLO). Tests 16 → 24, including 5 two-peer/three-peer tests on a local testnet (~1.2 s, stable 5/5 runs). Found that Protomux rejects unmatched channel offers → added `pair` handler (D13). Native addons (`sodium-native` 5.3.0, `udx-native` 1.22.3) link and load on iOS and Android. iOS boot 172 ms / INIT 9 ms; Android boot 260 ms / INIT 81 ms (INIT now starts the DHT) |
 | 3 · Live messages | ✅ Done | `SEND_MESSAGE`; `CHAT` as Protomux message slot 0; `MESSAGE` events on both sides (own messages echo back with `mine: true`). Author = the connection's verified key, never a field the peer sends (D16). Bad `CHAT` → `ERROR`, connection kept. Tests 24 → 35, incl. both directions, order of 20 messages, room isolation and a hand-made rogue peer |
-| 4 · Dev screen + devices | ✅ Done | Dev screen (`src/app/index.tsx` + `src/dev/useDevChat.ts`), `npm run peer` terminal peer (`scripts/peer.js`), dev link `swarmchat://?join=<code>`. Worklet and identity survive Fast Refresh (D18). Results in §14 |
+| 4 · Dev screen + devices | ✅ Done | Dev screen (`src/app/index.tsx` + `src/dev/useDevChat.ts`), `npm run peer` terminal peer (`scripts/peer.js`), dev link `swarmchat://?join=<code>`. Worklet and identity survive Fast Refresh (D18). Real phones: iOS worklet on JavaScriptCore (D21), safe-area and iOS 26+ header fixes, two-iPhone test passed. Results in §14 |
 
 ---
 
