@@ -165,6 +165,7 @@ docs/         spec, architecture, decisions, milestone reports
 - [M0 report](docs/milestones/M0-foundation.md): what was built, problems hit, and fixes
 - [M1 report](docs/milestones/M1-report.md): live chat, how it works, problems and fixes
 - [M1 spec](docs/milestones/M1-live-chat.md): the plan, phases and progress log
+- [M1 code tour](docs/walkthroughs/M1-code-tour.md): every M1 file explained in plain language, with exercises
 
 ## Limits
 
